@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MemorySync - 多Agent记忆同步系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            color: #667eea;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-card h3 {
+            color: #667eea;
+            font-size: 14px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .stat-card .detail {
+            color: #888;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #666;
+            transition: all 0.2s;
+        }
+
+        .nav-tab:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        .nav-tab.active {
+            background: white;
+            color: #667eea;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .section-header h2 {
+            color: #333;
+            font-size: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a6fd6;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: #666;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        th {
+            background: #f8f9fa;
+            color: #666;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 8px;
+            background: #e9ecef;
+            color: #495057;
+            border-radius: 4px;
+            font-size: 12px;
+            margin: 2px;
+        }
+
+        .tag-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            color: #333;
+            font-size: 18px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        .storage-item,
+        .agent-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .storage-info,
+        .agent-info {
+            flex: 1;
+        }
+
+        .storage-name,
+        .agent-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .storage-type,
+        .agent-type {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-left: 12px;
+        }
+
+        .status-connected {
+            background: #28a745;
+        }
+
+        .status-disconnected {
+            background: #dc3545;
+        }
+
+        .sync-form {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: auto;
+        }
+
+        .loading {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            z-index: 2000;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            padding: 16px 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            z-index: 3000;
+            display: none;
+        }
+
+        .toast.active {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast.success {
+            border-left: 4px solid #28a745;
+        }
+
+        .toast.error {
+            border-left: 4px solid #dc3545;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 24px;
+            color: #888;
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 12px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .nav-tabs {
+                overflow-x: auto;
+                flex-wrap: nowrap;
+            }
+
+            .nav-tab {
+                white-space: nowrap;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧠 MemorySync</h1>
+            <p>多Agent记忆同步系统 v1.0.0</p>
+        </header>
+
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <h3>总记忆数</h3>
+                <div class="value" id="totalMemories">0</div>
+                <div class="detail">已存储的记忆条目</div>
+            </div>
+            <div class="stat-card">
+                <h3>检查点数</h3>
+                <div class="value" id="totalCheckpoints">0</div>
+                <div class="detail">创建的记忆快照</div>
+            </div>
+            <div class="stat-card">
+                <h3>存储位置</h3>
+                <div class="value" id="totalStorages">0</div>
+                <div class="detail">已配置的存储</div>
+            </div>
+            <div class="stat-card">
+                <h3>Agent数</h3>
+                <div class="value" id="totalAgents">0</div>
+                <div class="detail">已连接的Agent</div>
+            </div>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showSection('dashboard')">📊 概览</button>
+            <button class="nav-tab" onclick="showSection('memories')">💭 记忆管理</button>
+            <button class="nav-tab" onclick="showSection('checkpoints')">⏪ 检查点</button>
+            <button class="nav-tab" onclick="showSection('sync')">🔄 同步</button>
+            <button class="nav-tab" onclick="showSection('storages')">💾 存储</button>
+            <button class="nav-tab" onclick="showSection('agents')">🤖 Agent</button>
+            <button class="nav-tab" onclick="showSection('settings')">⚙️ 设置</button>
+        </div>
+
+        <div id="dashboard" class="section active">
+            <div class="section-header">
+                <h2>📊 系统概览</h2>
+                <button class="btn btn-secondary" onclick="refreshDashboard()">🔄 刷新</button>
+            </div>
+            <div id="dashboardContent">
+                <p>加载中...</p>
+            </div>
+        </div>
+
+        <div id="memories" class="section">
+            <div class="section-header">
+                <h2>💭 记忆管理</h2>
+                <button class="btn btn-primary" onclick="showModal('createMemory')">➕ 新建记忆</button>
+            </div>
+            <div id="memoriesContent">
+                <p>加载中...</p>
+            </div>
+        </div>
+
+        <div id="checkpoints" class="section">
+            <div class="section-header">
+                <h2>⏪ 检查点管理</h2>
+                <button class="btn btn-primary" onclick="showModal('createCheckpoint')">➕ 创建检查点</button>
+            </div>
+            <div id="checkpointsContent">
+                <p>加载中...</p>
+            </div>
+        </div>
+
+        <div id="sync" class="section">
+            <div class="section-header">
+                <h2>🔄 记忆同步</h2>
+            </div>
+            <form class="sync-form" onsubmit="performSync(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>源存储</label>
+                        <select id="syncSource" required>
+                            <option value="">选择源存储</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>目标存储</label>
+                        <select id="syncTarget">
+                            <option value="">选择目标存储（可选，用于双向同步）</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>同步模式</label>
+                        <select id="syncMode">
+                            <option value="bidirectional">🔄 双向同步</option>
+                            <option value="pull">⬇️ 单向拉取</option>
+                            <option value="push">⬆️ 单向上传</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Agent过滤（可选）</label>
+                        <select id="syncAgent">
+                            <option value="">全部Agent</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>标签过滤（可选，逗号分隔）</label>
+                    <input type="text" id="syncTags" placeholder="例如: 工作,重要">
+                </div>
+                <div class="form-group">
+                    <label>检查点恢复（可选）</label>
+                    <select id="syncCheckpoint">
+                        <option value="">不使用检查点</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">🚀 开始同步</button>
+            </form>
+            <div id="syncResult" style="margin-top: 20px; display: none;">
+                <h3>同步结果</h3>
+                <div id="syncResultContent"></div>
+            </div>
+        </div>
+
+        <div id="storages" class="section">
+            <div class="section-header">
+                <h2>💾 存储管理</h2>
+                <button class="btn btn-secondary" onclick="loadStorages()">🔄 刷新</button>
+            </div>
+            <div id="storagesContent">
+                <p>加载中...</p>
+            </div>
+        </div>
+
+        <div id="agents" class="section">
+            <div class="section-header">
+                <h2>🤖 Agent管理</h2>
+                <button class="btn btn-secondary" onclick="loadAgents()">🔄 刷新</button>
+            </div>
+            <div id="agentsContent">
+                <p>加载中...</p>
+            </div>
+        </div>
+
+        <div id="settings" class="section">
+            <div class="section-header">
+                <h2>⚙️ 系统设置</h2>
+            </div>
+            <div class="form-group">
+                <label>当前时区</label>
+                <select id="timezoneSelect" onchange="changeTimezone()">
+                    <option value="Asia/Shanghai">🇨🇳 北京时间 (Asia/Shanghai)</option>
+                    <option value="Asia/Hong_Kong">🇭🇰 香港时间 (Asia/Hong_Kong)</option>
+                    <option value="Asia/Tokyo">🇯🇵 东京时间 (Asia/Tokyo)</option>
+                    <option value="Asia/Singapore">🇸🇬 新加坡时间 (Asia/Singapore)</option>
+                    <option value="America/New_York">🇺🇸 纽约时间 (America/New_York)</option>
+                    <option value="America/Los_Angeles">🇺🇸 洛杉矶时间 (America/Los_Angeles)</option>
+                    <option value="Europe/London">🇬🇧 伦敦时间 (Europe/London)</option>
+                    <option value="Europe/Paris">🇫🇷 巴黎时间 (Europe/Paris)</option>
+                    <option value="UTC">🌍 世界标准时间 (UTC)</option>
+                </select>
+                <small style="color: #888; margin-top: 4px; display: block;">选择时区后，所有时间将自动转换为您选择时区的本地时间</small>
+            </div>
+            <hr style="margin: 20px 0; border: none; border-top: 1px solid #e0e0e0;">
+            <div class="form-group">
+                <label>默认同步模式</label>
+                <select id="defaultSyncMode">
+                    <option value="bidirectional">双向同步</option>
+                    <option value="pull">单向拉取</option>
+                    <option value="push">单向上传</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>冲突解决策略</label>
+                <select id="conflictStrategy">
+                    <option value="newest_wins">保留最新</option>
+                    <option value="keep_both">保留双方</option>
+                    <option value="source_wins">源端优先</option>
+                    <option value="manual">手动解决</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="verifyChecksums"> 验证数据完整性
+                </label>
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="compression"> 启用压缩传输
+                </label>
+            </div>
+            <button class="btn btn-primary" onclick="saveSettings()">💾 保存设置</button>
+        </div>
+    </div>
+
+    <div class="modal" id="createMemoryModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>➕ 新建记忆</h3>
+                <button class="modal-close" onclick="hideModal('createMemory')">×</button>
+            </div>
+            <form onsubmit="createMemory(event)">
+                <div class="form-group">
+                    <label>Agent ID</label>
+                    <input type="text" id="memoryAgentId" required placeholder="例如: openclaw-001">
+                </div>
+                <div class="form-group">
+                    <label>记忆内容</label>
+                    <textarea id="memoryContent" rows="5" required placeholder="输入记忆内容..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>标签（逗号分隔）</label>
+                    <input type="text" id="memoryTags" placeholder="例如: 工作,重要">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>分类</label>
+                        <input type="text" id="memoryCategory" placeholder="例如: 项目A">
+                    </div>
+                    <div class="form-group">
+                        <label>重要性 (1-10)</label>
+                        <input type="number" id="memoryImportance" min="1" max="10" value="5">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">💾 创建记忆</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="createCheckpointModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>⏪ 创建检查点</h3>
+                <button class="modal-close" onclick="hideModal('createCheckpoint')">×</button>
+            </div>
+            <form onsubmit="createCheckpoint(event)">
+                <div class="form-group">
+                    <label>检查点名称</label>
+                    <input type="text" id="checkpointLabel" required placeholder="例如: 项目启动备份">
+                </div>
+                <div class="form-group">
+                    <label>描述（可选）</label>
+                    <textarea id="checkpointDescription" rows="3" placeholder="描述此检查点的用途..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Agent过滤（可选）</label>
+                    <select id="checkpointAgent">
+                        <option value="">全部Agent</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">⏪ 创建检查点</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="confirmModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="confirmTitle">确认操作</h3>
+                <button class="modal-close" onclick="hideModal('confirm')">×</button>
+            </div>
+            <p id="confirmMessage"></p>
+            <div style="display: flex; gap: 12px; margin-top: 20px;">
+                <button class="btn btn-secondary" onclick="hideModal('confirm')" style="flex: 1;">取消</button>
+                <button class="btn btn-danger" id="confirmAction" style="flex: 1;">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p style="margin-top: 16px; text-align: center;">处理中...</p>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const API_BASE = '/api';
+        let currentData = {
+            memories: [],
+            checkpoints: [],
+            storages: [],
+            agents: []
+        };
+
+        async function api(endpoint, options = {}) {
+            try {
+                const response = await fetch(`${API_BASE}${endpoint}`, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...options.headers
+                    },
+                    ...options
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error('API Error:', error);
+                throw error;
+            }
+        }
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+
+            switch(sectionId) {
+                case 'dashboard':
+                    loadDashboard();
+                    break;
+                case 'memories':
+                    loadMemories();
+                    break;
+                case 'checkpoints':
+                    loadCheckpoints();
+                    break;
+                case 'sync':
+                    loadSyncOptions();
+                    break;
+                case 'storages':
+                    loadStorages();
+                    break;
+                case 'agents':
+                    loadAgents();
+                    break;
+            }
+        }
+
+        function showModal(modalName) {
+            document.getElementById(`${modalName}Modal`).classList.add('active');
+        }
+
+        function hideModal(modalName) {
+            document.getElementById(`${modalName}Modal`).classList.remove('active');
+        }
+
+        function showLoading() {
+            document.getElementById('loading').classList.add('active');
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').classList.remove('active');
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast active ${type}`;
+
+            setTimeout(() => {
+                toast.classList.remove('active');
+            }, 3000);
+        }
+
+        async function refreshDashboard() {
+            try {
+                const status = await api('/status');
+                document.getElementById('totalMemories').textContent = status.total_memories;
+                document.getElementById('totalCheckpoints').textContent = status.total_checkpoints;
+
+                const storages = await api('/storages');
+                document.getElementById('totalStorages').textContent = storages.length;
+
+                const agents = await api('/agents');
+                document.getElementById('totalAgents').textContent = agents.length;
+
+                showToast('仪表盘已刷新', 'success');
+            } catch (error) {
+                showToast('刷新失败: ' + error.message, 'error');
+            }
+        }
+
+        async function loadDashboard() {
+            await refreshDashboard();
+        }
+
+        async function loadMemories() {
+            try {
+                showLoading();
+                const memories = await api('/memories?limit=100');
+                currentData.memories = memories;
+
+                const container = document.getElementById('memoriesContent');
+
+                if (memories.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                            </svg>
+                            <p>暂无记忆</p>
+                            <p style="font-size: 12px;">点击上方按钮创建第一个记忆</p>
+                        </div>
+                    `;
+                } else {
+                    let html = `
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Agent</th>
+                                    <th>内容</th>
+                                    <th>标签</th>
+                                    <th>重要性</th>
+                                    <th>更新时间</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                    `;
+
+                    memories.forEach(m => {
+                        html += `
+                            <tr>
+                                <td>${m.agent_id}</td>
+                                <td style="max-width: 300px; overflow: hidden; text-overflow: ellipsis;">${m.content.substring(0, 100)}...</td>
+                                <td>${m.tags.map(t => `<span class="tag">${t}</span>`).join('')}</td>
+                                <td>${'⭐'.repeat(m.importance)}</td>
+                                <td>${new Date(m.updated_at).toLocaleString()}</td>
+                                <td><span class="badge badge-${m.sync_status === 'synced' ? 'success' : 'warning'}">${m.sync_status}</span></td>
+                                <td>
+                                    <button class="btn btn-danger btn-sm" onclick="deleteMemory('${m.memory_id}')">删除</button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+
+                    html += '</tbody></table>';
+                    container.innerHTML = html;
+                }
+            } catch (error) {
+                showToast('加载记忆失败: ' + error.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function createMemory(event) {
+            event.preventDefault();
+
+            const data = {
+                agent_id: document.getElementById('memoryAgentId').value,
+                content: document.getElementById('memoryContent').value,
+                tags: document.getElementById('memoryTags').value.split(',').map(t => t.trim()).filter(t => t),
+                category: document.getElementById('memoryCategory').value || null,
+                importance: parseInt(document.getElementById('memoryImportance').value)
+            };
+
+            try {
+                showLoading();
+                await api('/memories', {
+                    method: 'POST',
+                    body: JSON.stringify(data)
+                });
+
+                hideModal('createMemory');
+                showToast('记忆创建成功', 'success');
+                loadMemories();
+                refreshDashboard();
+
+                document.getElementById('memoryAgentId').value = '';
+                document.getElementById('memoryContent').value = '';
+                document.getElementById('memoryTags').value = '';
+                document.getElementById('memoryCategory').value = '';
+                document.getElementById('memoryImportance').value = '5';
+            } catch (error) {
+                showToast('创建失败: ' + error.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function deleteMemory(memoryId) {
+            document.getElementById('confirmTitle').textContent = '确认删除';
+            document.getElementById('confirmMessage').textContent = '确定要删除这条记忆吗？此操作无法撤销。';
+            document.getElementById('confirmAction').onclick = async () => {
+                try {
+                    showLoading();
+                    await api(`/memories/${memoryId}`, { method: 'DELETE' });
+                    hideModal('confirm');
+                    showToast('记忆已删除', 'success');
+                    loadMemories();
+                    refreshDashboard();
+                } catch (error) {
+                    showToast('删除失败: ' + error.message, 'error');
+                } finally {
+                    hideLoading();
+                }
+            };
+            showModal('confirm');
+        }
+
+        async function loadCheckpoints() {
+            try {
+                showLoading();
+                const checkpoints = await api('/checkpoints');
+                currentData.checkpoints = checkpoints;
+
+                const container = document.getElementById('checkpointsContent');
+
+                if (checkpoints.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/>
+                            </svg>
+                            <p>暂无检查点</p>
+                            <p style="font-size: 12px;">创建检查点可以保存当前记忆状态，便于恢复</p>
+                        </div>
+                    `;
+                } else {
+                    let html = `
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>名称</th>
+                                    <th>描述</th>
+                                    <th>记忆数量</th>
+                                    <th>创建时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                    `;
+
+                    checkpoints.forEach(cp => {
+                        html += `
+                            <tr>
+                                <td><strong>${cp.label}</strong></td>
+                                <td>${cp.description || '-'}</td>
+                                <td>${cp.memory_count}</td>
+                                <td>${new Date(cp.timestamp).toLocaleString()}</td>
+                                <td>
+                                    <button class="btn btn-secondary btn-sm" onclick="restoreCheckpoint('${cp.checkpoint_id}', '${cp.label}')">恢复</button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+
+                    html += '</tbody></table>';
+                    container.innerHTML = html;
+                }
+            } catch (error) {
+                showToast('加载检查点失败: ' + error.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function createCheckpoint(event) {
+            event.preventDefault();
+
+            const data = {
+                label: document.getElementById('checkpointLabel').value,
+                description: document.getElementById('checkpointDescription').value || null,
+                agent_id: document.getElementById('checkpointAgent').value || null
+            };
+
+            try {
+                showLoading();
+                await api('/checkpoints', {
+                    method: 'POST',
+                    body: JSON.stringify(data)
+                });
+
+                hideModal('createCheckpoint');
+                showToast('检查点创建成功', 'success');
+                loadCheckpoints();
+                refreshDashboard();
+
+                document.getElementById('checkpointLabel').value = '';
+                document.getElementById('checkpointDescription').value = '';
+            } catch (error) {
+                showToast('创建失败: ' + error.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function restoreCheckpoint(checkpointId, label) {
+            document.getElementById('confirmTitle').textContent = '确认恢复';
+            document.getElementById('confirmMessage').textContent = `确定要恢复检查点"${label}"吗？系统会自动创建备份。`;
+            document.getElementById('confirmAction').onclick = async () => {
+                try {
+                    showLoading();
+                    await api('/checkpoints/restore', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            checkpoint_id: checkpointId,
+                            create_backup: true
+                        })
+                    });
+                    hideModal('confirm');
+                    showToast('检查点恢复成功', 'success');
+                    loadCheckpoints();
+                    refreshDashboard();
+                } catch (error) {
+                    showToast('恢复失败: ' + error.message, 'error');
+                } finally {
+                    hideLoading();
+                }
+            };
+            showModal('confirm');
+        }
+
+        async function loadSyncOptions() {
+            try {
+                const [storages, agents, checkpoints] = await Promise.all([
+                    api('/storages'),
+                    api('/agents'),
+                    api('/checkpoints')
+                ]);
+
+                currentData.storages = storages;
+                currentData.agents = agents;
+                currentData.checkpoints = checkpoints;
+
+                const sourceSelect = document.getElementById('syncSource');
+                const targetSelect = document.getElementById('syncTarget');
+                const agentSelect = document.getElementById('syncAgent');
+                const checkpointSelect = document.getElementById('syncCheckpoint');
+                const checkpointAgentSelect = document.getElementById('checkpointAgent');
+
+                sourceSelect.innerHTML = '<option value="">选择源存储</option>';
+                targetSelect.innerHTML = '<option value="">选择目标存储（可选）</option>';
+                agentSelect.innerHTML = '<option value="">全部Agent</option>';
+                checkpointSelect.innerHTML = '<option value="">不使用检查点</option>';
+                checkpointAgentSelect.innerHTML = '<option value="">全部Agent</option>';
+
+                storages.forEach(s => {
+                    sourceSelect.innerHTML += `<option value="${s.name}">${s.name} (${s.type})</option>`;
+                    targetSelect.innerHTML += `<option value="${s.name}">${s.name} (${s.type})</option>`;
+                });
+
+                agents.forEach(a => {
+                    agentSelect.innerHTML += `<option value="${a.id}">${a.name} (${a.type})</option>`;
+                    checkpointAgentSelect.innerHTML += `<option value="${a.id}">${a.name}</option>`;
+                });
+
+                checkpoints.forEach(cp => {
+                    checkpointSelect.innerHTML += `<option value="${cp.checkpoint_id}">${cp.label}</option>`;
+                });
+            } catch (error) {
+                showToast('加载同步选项失败: ' + error.message, 'error');
+            }
+        }
+
+        async function performSync(event) {
+            event.preventDefault();
+
+            const data = {
+                source: document.getElementById('syncSource').value,
+                target: document.getElementById('syncTarget').value || null,
+                mode: document.getElementById('syncMode').value,
+                agent_id: document.getElementById('syncAgent').value || null,
+                tags: document.getElementById('syncTags').value ? document.getElementById('syncTags').value.split(',').map(t => t.trim()) : null,
+                checkpoint_id: document.getElementById('syncCheckpoint').value || null
+            };
+
+            try {
+                showLoading();
+                const result = await api('/sync', {
+                    method: 'POST',
+                    body: JSON.stringify(data)
+                });
+
+                const resultDiv = document.getElementById('syncResult');
+                const resultContent = document.getElementById('syncResultContent');
+
+                let html = `
+                    <div style="background: ${result.success ? '#d4edda' : '#fff3cd'}; padding: 16px; border-radius: 8px; margin-top: 16px;">
+                        <h4 style="margin-bottom: 12px;">${result.success ? '✅ 同步成功' : '⚠️ 同步完成（有错误）'}</h4>
+                        <p>✅ 同步: ${result.synced_count} 条</p>
+                        <p>⚠️ 冲突: ${result.conflict_count} 条</p>
+                        <p>❌ 错误: ${result.error_count} 条</p>
+                        <p>⏱️ 耗时: ${result.duration.toFixed(2)} 秒</p>
+                `;
+
+                if (result.errors && result.errors.length > 0) {
+                    html += '<p style="margin-top: 12px;"><strong>错误信息：</strong></p><ul>';
+                    result.errors.forEach(e => {
+                        html += `<li>${e}</li>`;
+                    });
+                    html += '</ul>';
+                }
+
+                html += '</div>';
+                resultContent.innerHTML = html;
+                resultDiv.style.display = 'block';
+
+                showToast(result.success ? '同步完成' : '同步完成（有错误）', result.success ? 'success' : 'error');
+
+                refreshDashboard();
+            } catch (error) {
+                showToast('同步失败: ' + error.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function loadStorages() {
+            try {
+                showLoading();
+                const storages = await api('/storages');
+                currentData.storages = storages;
+
+                const container = document.getElementById('storagesContent');
+
+                if (storages.length === 0) {
+                    container.innerHTML = '<p>暂无存储配置</p>';
+                } else {
+                    let html = '';
+                    storages.forEach(s => {
+                        html += `
+                            <div class="storage-item">
+                                <div class="storage-info">
+                                    <div class="storage-name">${s.name}</div>
+                                    <div class="storage-type">${s.type} - ${s.server || s.path || 'N/A'}</div>
+                                </div>
+                                <div class="status-indicator ${s.connected ? 'status-connected' : 'status-disconnected'}" title="${s.connected ? '已连接' : '未连接'}"></div>
+                            </div>
+                        `;
+                    });
+                    container.innerHTML = html;
+                }
+            } catch (error) {
+                showToast('加载存储失败: ' + error.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function loadAgents() {
+            try {
+                showLoading();
+                const agents = await api('/agents');
+                currentData.agents = agents;
+
+                const container = document.getElementById('agentsContent');
+
+                if (agents.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
+                            </svg>
+                            <p>暂无Agent配置</p>
+                            <p style="font-size: 12px;">在 agents.d/ 目录下添加Agent配置文件</p>
+                        </div>
+                    `;
+                } else {
+                    let html = '';
+                    agents.forEach(a => {
+                        html += `
+                            <div class="agent-item">
+                                <div class="agent-info">
+                                    <div class="agent-name">${a.name}</div>
+                                    <div class="agent-type">${a.type} - ${a.memory_path || 'N/A'}</div>
+                                </div>
+                                <span class="badge badge-${a.enabled ? 'success' : 'danger'}">${a.enabled ? '已启用' : '已禁用'}</span>
+                            </div>
+                        `;
+                    });
+                    container.innerHTML = html;
+                }
+            } catch (error) {
+                showToast('加载Agent失败: ' + error.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function changeTimezone() {
+            const timezone = document.getElementById('timezoneSelect').value;
+            try {
+                showLoading();
+                const response = await fetch(`${API_BASE}/timezone?timezone=${encodeURIComponent(timezone)}`, {
+                    method: 'POST'
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    showToast(`时区已切换至: ${timezone}`, 'success');
+                    refreshDashboard();
+                    if (document.getElementById('memories').classList.contains('active')) {
+                        loadMemories();
+                    }
+                    if (document.getElementById('checkpoints').classList.contains('active')) {
+                        loadCheckpoints();
+                    }
+                }
+            } catch (error) {
+                showToast('切换时区失败: ' + error.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function loadTimezone() {
+            try {
+                const result = await api('/timezone');
+                const select = document.getElementById('timezoneSelect');
+                if (select && result.timezone) {
+                    select.value = result.timezone;
+                }
+            } catch (error) {
+                console.error('Failed to load timezone:', error);
+            }
+        }
+
+        async function saveSettings() {
+            showToast('设置已保存（WebUI暂不支持持久化，请编辑config.yaml）', 'success');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            refreshDashboard();
+            loadTimezone();
+        });
+    </script>
+</body>
+</html>

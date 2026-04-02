@@ -1,0 +1,20 @@
+agent:
+  id: "openclaw-001"
+  name: "OpenClaw Primary"
+  type: "openclaw"
+  enabled: true
+
+connection:
+  memory_path: "~/.openclaw/memories"
+  conversation_file: "conversations.json"
+  context_file: "context.json"
+  watch_changes: true
+
+sync:
+  auto_sync: true
+  include_patterns:
+    - "*.json"
+    - "*.md"
+  exclude_patterns:
+    - "*.tmp"
+    - ".cache/*"

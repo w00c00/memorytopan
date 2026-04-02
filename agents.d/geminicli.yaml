@@ -1,0 +1,20 @@
+agent:
+  id: "geminicli-001"
+  name: "GeminiCLI Primary"
+  type: "geminicli"
+  enabled: true
+
+connection:
+  memory_path: "~/.gemini/memories"
+  project_id: "default"
+  storage_bucket: null
+  gemini_cli_path: "gemini"
+
+sync:
+  auto_sync: false
+  sync_with_drive: false
+
+project:
+  default_model: "gemini-pro"
+  temperature: 0.9
+  max_tokens: 2048
